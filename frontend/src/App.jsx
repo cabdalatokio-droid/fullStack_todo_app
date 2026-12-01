@@ -1,14 +1,20 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import React from 'react'
+import Header from './components/Header';
+import { Route,Routes } from 'react-router';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
 
-function App() {
-
-
+const App = () => {
   return (
-    
+    <div>
+      <Header/>
+      <Routes>
+        <Route path="login" elment={<LoginPage/>}/>
+        <Route path="register" element={<RegisterPage/>}/>
+
+      </Routes>
+
+    </div>
   )
 }
 
