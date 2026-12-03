@@ -34,4 +34,38 @@ export const userRegister=async(req,res)=>{
   });
     
   }
+
+
+
+
 }
+
+// const loginUser=async(req,res)=>{
+//   try {
+//     const{email,password}=req.body;
+
+//     const isUserExist= await User.findOne({
+//       email:email.toLowerCase()
+//     }).select("+password");
+    
+//     if(!isUserExist){
+//     return res.status(400).send({
+//       message:"invalid email or password"
+//     })
+//     const isPasswordCorrect= await isUserExist.comparePasswords(password);
+//     if(!isPasswordCorrect){
+//       return res.status(400).send({
+//         message:"password is incorrect"
+//       })
+//     }
+//     }
+
+//     res.status(200).json({
+//       message:'login Seccessfull',
+
+//     })
+    
+//   } catch (error) {
+    
+//   }
+// }
