@@ -53,7 +53,7 @@ this.password = await argon2.hash(this.password, {
   });  
 })
 
-userSchema.methods.comparePasswords = async function (givenPassword) {
+userSchema.methods.comparePasswords= async function (givenPassword) {
   return await argon2.verify(this.password, givenPassword);
 };
 
