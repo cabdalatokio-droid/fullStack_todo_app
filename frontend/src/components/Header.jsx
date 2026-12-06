@@ -7,7 +7,7 @@ const Header = () => {
           <img
             src="/images/Diiwaan Teal Leaf Logo.png"
             alt="Diiwaan logo"
-            className="h-10 w-10 rounded-xl object-cover drop-shadow-sm"
+            className="h-16 w-auto max-w-[240px] object-contain drop-shadow-sm"
           />
        
         </div>
