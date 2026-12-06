@@ -9,9 +9,7 @@ const Header = () => {
             alt="Diiwaan logo"
             className="h-10 w-10 rounded-xl object-cover drop-shadow-sm"
           />
-          {/* <span className="font-heading text-xl font-bold tracking-tight text-brand">
-            Diiwaan
-          </span> */}
+       
         </div>
 
       </div>

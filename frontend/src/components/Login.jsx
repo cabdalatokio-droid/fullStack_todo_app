@@ -2,8 +2,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
 import { Mail, Lock } from "lucide-react"
+import { Link } from "react-router"
 
 export default function Login() {
   return (
@@ -50,9 +50,9 @@ export default function Login() {
         <CardFooter className="pt-2">
           <div className="flex items-center justify-center text-sm text-muted-foreground">
             <span>Don't have an account?</span>{" "}
-            <a href="#" className="text-primary cursor-pointer underline underline-offset-4 hover:text-primary/80">
+            <Link to="/register" className="text-primary cursor-pointer underline underline-offset-4 hover:text-primary/80">
               Sign Up
-            </a>
+            </Link>
           </div>
         </CardFooter>
       </Card>
