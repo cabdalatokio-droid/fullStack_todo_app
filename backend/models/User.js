@@ -31,7 +31,8 @@ const userSchema= new Schema({
           minSymbols:1,
           minUppercase:1
         }),
-         message:"password must contain one or more alphanumeric,charecters and symbols"
+        message:
+  "Password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number, and a symbol.",
       }
     ]
   }
