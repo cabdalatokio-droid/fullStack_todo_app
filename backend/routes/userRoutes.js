@@ -1,5 +1,5 @@
 import express from "express"
-import { userRegister, loginUser } from "../controllers/userController.js";
+import { loginUser, userRegister } from "../controllers/userController.js";
 const userRoutes=express.Router();
 userRoutes.post("/register-user",userRegister)
 userRoutes.post("/login-user",loginUser)

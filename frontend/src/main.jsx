@@ -4,11 +4,14 @@ import './index.css'
 import App from './App.jsx'
 import { BrowserRouter } from 'react-router'
 import { Toaster } from 'react-hot-toast'
+import { UserProvider } from './hooks/useUser.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
      <BrowserRouter>
-      <App />
+     <UserProvider>
+       <App />
+     </UserProvider>
       <Toaster />
     </BrowserRouter>
   </StrictMode>

@@ -1,4 +1,11 @@
+import Profile from "./profile/profile"
+import { Link, useLocation } from "react-router"
+
 const Header = () => {
+  const { pathname } = useLocation()
+  const isHomePage = pathname === "/home"
+  const isLoginPage = pathname === "/login"
+
   return (
     <header className="sticky top-0 z-50 bg-background border-b border-border/60 backdrop-blur-sm backdrop-blur">
       <div className="flex items-center justify-between gap-4 px-6 py-3.5">
@@ -11,7 +18,16 @@ const Header = () => {
           />
        
         </div>
-
+        {isHomePage ? (
+          <Profile />
+        ) : !isLoginPage ? (
+          <Link
+            to="/login"
+            className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-brand-foreground shadow-sm transition-colors hover:bg-brand/90"
+          >
+            Login
+          </Link>
+        ) : null}
       </div>
     </header>
   )

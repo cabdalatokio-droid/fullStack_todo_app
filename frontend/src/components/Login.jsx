@@ -3,9 +3,44 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Mail, Lock } from "lucide-react"
-import { Link } from "react-router"
+import { Link, useNavigate } from "react-router"
+import { useState } from "react"
+import axios from 'axios'
+import toast from 'react-hot-toast'
 
+const initialData={
+     email:"",
+    password:""
+}
 export default function Login() {
+  const [login,setLogin]=useState(initialData);
+  const navigate=useNavigate();
+
+  const handleChange=(e)=>{
+    const{name,value}=e.target
+     setLogin((prev)=>({
+      ...prev,
+      [name]:value
+     }))
+  }
+
+  const handleSubmit=async(e)=>{
+      e.preventDefault();
+    try {
+          const {data}=await axios.post("/api/user/login-user",login);
+    console.log(data);
+    toast.success(data.message);
+    setLogin(initialData)
+    navigate("/home")
+
+      
+    } catch (error) {
+      console.log(error.message)
+      const errorMessage = error.response?.data?.message || "Login failed";
+      toast.error(errorMessage);
+    }
+
+  }
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-4">
       <Card className="w-full max-w-md">
@@ -15,6 +50,7 @@ export default function Login() {
             Sign in to access your workspace and tasks.
           </CardDescription>
         </CardHeader>
+        <form onSubmit={handleSubmit}>
         <CardContent className="space-y-5">
           <div className="grid gap-4">
             <div className="space-y-2">
@@ -22,31 +58,21 @@ export default function Login() {
                 <Mail className="h-4 w-4 shrink-0 text-muted-foreground" />
                 Email Address
               </Label>
-              <Input type="email" placeholder="eleanor.vance@studio.com" />
+              <Input type="email" name="email" value={login.email} placeholder="eleanor.vance@studio.com" onChange={handleChange}/>
             </div>
             <div className="space-y-2">
               <Label className="flex items-center gap-2">
                 <Lock className="h-4 w-4 shrink-0 text-muted-foreground" />
                 Password
               </Label>
-              <Input type="password" placeholder="••••••••" />
+              <Input type="password" placeholder="••••••••" name="password" value={login.password} onChange={handleChange}/>
             </div>
-          </div>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <input id="remember" type="checkbox" className="h-4 w-4 shrink-0 rounded border-input" />
-              <label htmlFor="remember" className="text-xs text-muted-foreground">
-                Remember me
-              </label>
-            </div>
-            <a href="#" className="text-xs text-primary underline underline-offset-4 hover:text-primary/80">
-              Forgot password?
-            </a>
           </div>
         </CardContent>
-        <CardFooter>
-          <Button className="w-full bg-[#0F766E] text-white">Sign In →</Button>
+        <CardFooter className="mt-6">
+          <Button    type="submit" className="w-full bg-[#0F766E] text-white">Sign In →</Button>
         </CardFooter>
+        </form>
         <CardFooter className="pt-2">
           <div className="flex items-center justify-center text-sm text-muted-foreground">
             <span>Don't have an account?</span>{" "}
