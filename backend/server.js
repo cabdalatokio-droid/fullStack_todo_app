@@ -3,6 +3,7 @@ import express from "express";
 import {port} from"./config/config.js"
 import dbConnected from "./config/db.js";
 import userRoutes from "./routes/userRoutes.js";
+import cookieParser from "cookie-parser";
 
 const app = express();
 app.use(cookieParser());
