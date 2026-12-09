@@ -7,18 +7,20 @@ import { Link, useNavigate } from "react-router"
 import { useState } from "react"
 import axios from 'axios'
 import toast from 'react-hot-toast'
+import {useUser} from "../hooks/useUser"
 
 const initialData={
      email:"",
     password:""
 }
 export default function Login() {
-  const [login,setLogin]=useState(initialData);
+  const{login}=useUser();
+  const [formData,setFormData]=useState(initialData);
   const navigate=useNavigate();
 
   const handleChange=(e)=>{
     const{name,value}=e.target
-     setLogin((prev)=>({
+    setFormData((prev)=>({
       ...prev,
       [name]:value
      }))
@@ -27,11 +29,12 @@ export default function Login() {
   const handleSubmit=async(e)=>{
       e.preventDefault();
     try {
-          const {data}=await axios.post("/api/user/login-user",login);
+          const {data}=await axios.post("/api/user/login-user",formData);
     console.log(data);
     toast.success(data.message);
-    setLogin(initialData)
+    login(data,data.SESSION_DURATION)
     navigate("/home")
+    setFormData(initialData)
 
       
     } catch (error) {
@@ -58,14 +61,14 @@ export default function Login() {
                 <Mail className="h-4 w-4 shrink-0 text-muted-foreground" />
                 Email Address
               </Label>
-              <Input type="email" name="email" value={login.email} placeholder="eleanor.vance@studio.com" onChange={handleChange}/>
+              <Input type="email" name="email" value={formData.email} placeholder="eleanor.vance@studio.com" onChange={handleChange}/>
             </div>
             <div className="space-y-2">
               <Label className="flex items-center gap-2">
                 <Lock className="h-4 w-4 shrink-0 text-muted-foreground" />
                 Password
               </Label>
-              <Input type="password" placeholder="••••••••" name="password" value={login.password} onChange={handleChange}/>
+              <Input type="password" placeholder="••••••••" name="password" value={formData.password} onChange={handleChange}/>
             </div>
           </div>
         </CardContent>
