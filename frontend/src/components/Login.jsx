@@ -5,9 +5,9 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Mail, Lock } from "lucide-react"
 import { Link, useNavigate } from "react-router"
 import { useState } from "react"
-import axios from 'axios'
 import toast from 'react-hot-toast'
 import {useUser} from "../hooks/useUser"
+import { loginUser } from "../Services/apiRequests"
 
 const initialData={
      email:"",
@@ -29,8 +29,8 @@ export default function Login() {
   const handleSubmit=async(e)=>{
       e.preventDefault();
     try {
-          const {data}=await axios.post("/api/user/login-user",formData);
-    console.log(data);
+          const {data}=await loginUser(formData);
+
     toast.success(data.message);
     login(data,data.SESSION_DURATION)
     navigate("/home")

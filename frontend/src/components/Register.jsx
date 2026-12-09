@@ -2,11 +2,11 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { Mail, Lock } from "lucide-react"
+
 import { Link, useNavigate } from "react-router"
-import { useState } from "react"
-import axios from 'axios';
+import {  useState } from "react"
 import toast from 'react-hot-toast';
+import { registerUser } from "../Services/apiRequests"
 const  initialFormData={
   username:"",
   email:"",
@@ -29,15 +29,18 @@ const [loading, setLoading] = useState(false);
   e.preventDefault();
 try {
   setLoading(true)
-   const {data}= await axios.post('/api/user/register-user',formData)
+   const {data}= await registerUser(formData);
    console.log(data);
-     toast.success(data.message);
+     toast.success("seccessfully Registered");
         setFormData( initialFormData);
         navigate('/login')
 
-} catch (error) {
-  toast.error(error.response?.data?.message || "Registration failed");
-  console.error(error);
+}catch (error) {
+  const message =
+    error.response?.data?.message ||
+    "Registration failed. Please try again.";
+
+  toast.error(message);
 } finally {
   setLoading(false);
 }
