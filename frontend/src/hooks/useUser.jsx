@@ -1,4 +1,3 @@
-
 import {
   createContext,
   useContext,
@@ -6,57 +5,56 @@ import {
   useState,
   useCallback,
 } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
-const UserContext = createContext(null);
+const userContext = createContext(null);
 
 export const UserProvider = ({ children }) => {
   const [user, setUser] = useState(null);
+    const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
   const logOut = useCallback(() => {
+    localStorage.removeItem("expiresIn");
     localStorage.removeItem("user");
-    localStorage.removeItem("expirationTime");
-
-    setUser(null);
     navigate("/login");
+    setUser(null);
   }, [navigate]);
 
-  useEffect(()=>{
-     const storedUser=JSON.parse(localStorage.getItem("user"));
-     const expirationTime=Number(localStorage.getItem("expiresIn"));
-     if(storedUser&&expirationTime){
-       const currentTime=new Date().getTime();
-       if(currentTime<expirationTime){
-        setUser(storedUser)
-       }
-       else{
-        logOut();
-       }
-     }
-   },[logOut])
+  useEffect(() => {
 
-  const login = (userData, expiresIn) => {
+    const storedUser = JSON.parse(localStorage.getItem("user"));
+    const expirationTime = Number(localStorage.getItem("expiresIn"));
+
+    if (storedUser && expirationTime) {
+      const currentTime = new Date().getTime();
+      if (currentTime < expirationTime) {
+        setUser(storedUser);
+      } else {
+        logOut();
+      }
+       setLoading(false);
+    }
+  }, []);
+
+  const login = ( data, expiresIn ) => {
     const expirationTime = Date.now() + expiresIn * 1000;
 
-    localStorage.setItem("user", JSON.stringify(userData));
-    localStorage.setItem(
-      "expirationTime",
-      expirationTime.toString()
-    );
+    localStorage.setItem("user", JSON.stringify(data));
+    localStorage.setItem("expiresIn", expirationTime.toString());
 
-    setUser(userData);
+    setUser(data);
   };
 
   return (
-    <UserContext.Provider value={{ user, login, logOut }}>
+    <userContext.Provider value={{ user, login, logOut,loading}}>
       {children}
-    </UserContext.Provider>
+    </userContext.Provider>
   );
 };
 
 export const useUser = () => {
-  const context = useContext(UserContext);
+  const context = useContext(userContext);
 
   if (context === null) {
     throw new Error("useUser must be used inside UserProvider");
@@ -65,4 +63,4 @@ export const useUser = () => {
   return context;
 };
 
-export default User;
+export default userContext;
