@@ -1,48 +1,36 @@
-import Header from "./components/Header";
+
 import { Navigate, Route, Routes } from "react-router";
-import { useUser } from "./hooks/useUser";
 
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import HomePage from "./pages/HomePage";
 
+import AppLayout from "./layouts/Applayout";
+
 const App = () => {
-  const { user, loading } = useUser();
-
   return (
-    <div>
-      <Header />
+    <Routes>
 
-      <Routes>
-        <Route
-          path="/"
-          element={<Navigate to="/home" replace />}
-        />
+      {/* Default route */}
+      <Route
+        path="/"
+        element={<Navigate to="/home" replace />}
+      />
 
-        <Route
-          path="/login"
-          element={<LoginPage />}
-        />
+      {/* Public routes */}
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
 
-        <Route
-          path="/register"
-          element={<RegisterPage />}
-        />
+      {/* Protected routes with shared layout */}
+      <Route element={<AppLayout />}>
 
-        <Route
-          path="/home"
-          element={
-            loading ? (
-              <p>Checking session...</p>
-            ) : user ? (
-              <HomePage />
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          }
-        />
-      </Routes>
-    </div>
+        <Route path="/home" element={<HomePage />} />
+
+        {/* Add future dashboard pages here */}
+
+      </Route>
+
+    </Routes>
   );
 };
 

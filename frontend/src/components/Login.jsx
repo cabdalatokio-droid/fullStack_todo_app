@@ -6,7 +6,7 @@ import { Mail, Lock } from "lucide-react"
 import { Link, useNavigate } from "react-router"
 import { useState } from "react"
 import toast from 'react-hot-toast'
-import {useUser} from "../hooks/useUser"
+import { useUser } from "../hooks/user-context"
 import { loginUser } from "../Services/apiRequests"
 
 const initialData={

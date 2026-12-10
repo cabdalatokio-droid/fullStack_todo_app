@@ -1,0 +1,74 @@
+
+import { useEffect, useState } from "react";
+import { getTodos } from "@/Services/apiRequests";
+import TodoItem from "./TodoItem";
+import { Card, CardContent } from "@/components/ui/card";
+import toast from "react-hot-toast";
+
+export default function TodoList() {
+  const [todos, setTodos] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadTodos = async () => {
+      try {
+        const { data } = await getTodos();
+
+        if (!cancelled) {
+          setTodos(Array.isArray(data.todos) ? data.todos : []);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          const message =
+            error.response?.data?.message || "Failed to load tasks";
+
+          toast.error(message);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadTodos();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (loading) {
+    return (
+      <Card className="mt-6">
+        <CardContent className="py-24 text-center text-muted-foreground">
+          Loading your tasks...
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="mt-6">
+      <CardContent className="py-0">
+        {todos.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
+            <p className="mb-2">No tasks yet</p>
+
+            <p className="text-sm">
+              Create your first task to get started.
+            </p>
+          </div>
+        ) : (
+          <ul className="divide-y divide-border/50">
+            {todos.map((todo) => (
+              <TodoItem key={todo._id} todo={todo} />
+            ))}
+          </ul>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

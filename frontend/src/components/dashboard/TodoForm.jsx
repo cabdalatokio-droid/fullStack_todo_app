@@ -1,0 +1,173 @@
+import { useState } from "react";
+import { useCallback } from "react";
+import toast from "react-hot-toast";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { createTodo } from "@/Services/apiRequests";
+
+const initialData = {
+  task: "",
+  description: "",
+  dueDate: "",
+  priority: "medium",
+};
+
+export default function TodoForm({ onComplete }) {
+  const [formData, setFormData] = useState({ ...initialData });
+  const [loading, setLoading] = useState(false);
+
+
+
+
+  const handleChange = useCallback((e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  }, []);
+
+
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!formData.task.trim()) {
+      toast.error("Task title is required");
+      return;
+    }
+
+
+    setLoading(true);
+    const todoData={
+         task: formData.task.trim(),
+        description: formData.description.trim(),
+        dueDate: formData.dueDate || null,
+        priority: formData.priority,
+    }
+
+
+    try {
+      const { data } = await createTodo(todoData);
+
+      toast.success(data.message || "Task created successfully");
+      setFormData({ ...initialData });
+      if (onComplete) onComplete();
+    }
+    
+    catch (error) {
+      const message =
+        error.response?.data?.message || "Failed to create task. Try again.";
+      toast.error(message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+
+  const resetForm = useCallback(() => {
+    setFormData({ ...initialData });
+  }, []);
+
+
+
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button size="sm" className="bg-[#0F766E] text-white">
+          + Add Task
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>New Task</DialogTitle>
+          <DialogDescription>
+            Add a new task to your workspace.
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="space-y-5 pt-1">
+          <div className="space-y-2">
+            <Label htmlFor="task">Task title</Label>
+            <Input
+              id="task"
+              name="task"
+              type="text"
+              placeholder="e.g. Learn React"
+              value={formData.task}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="description">Description</Label>
+            <Textarea
+              id="description"
+              name="description"
+              placeholder="What do you need to do?"
+              value={formData.description}
+              onChange={handleChange}
+            />
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2 items-end">
+            <div className="space-y-2">
+              <Label htmlFor="dueDate">Due date</Label>
+              <Input
+                id="dueDate"
+                name="dueDate"
+                type="date"
+                value={formData.dueDate}
+                onChange={handleChange}
+              />
+            </div>
+
+            <div className="space-y-2 w-full">
+              <Label htmlFor="priority">Priority</Label>
+              <select
+                id="priority"
+                name="priority"
+                value={formData.priority}
+                onChange={handleChange}
+                className="w-full h-9 rounded-md border border-input bg-transparent px-2.5 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+              >
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                resetForm();
+                onComplete?.();
+              }}
+              disabled={loading}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              className="bg-[#0F766E] text-white"
+              disabled={loading}
+            >
+              {loading ? "Creating..." : "Create Task"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -1,7 +1,7 @@
 
 import { LogOut } from "lucide-react";
 import { Button } from "../ui/button";
-import { useUser } from "../../hooks/useUser";
+import { useUser } from "../../hooks/user-context";
 
 export default function Profile() {
   const { user, loading, logOut } = useUser();
