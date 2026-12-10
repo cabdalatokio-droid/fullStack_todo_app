@@ -10,7 +10,7 @@ const app = express();
 app.use(cookieParser());
 app.use(express.json());
 app.use("/api/user",userRoutes);
-app.use("api/todo",todoRoutes)
+app.use("/api/todo", todoRoutes);
 
 
 app.listen(port, () => {
