@@ -60,6 +60,7 @@ export default function TodoForm({ onComplete }) {
 
       toast.success(data.message || "Task created successfully");
       setFormData({ ...initialData });
+      window.dispatchEvent(new Event("todos:changed"));
       if (onComplete) onComplete();
     }
     
@@ -81,11 +82,13 @@ export default function TodoForm({ onComplete }) {
 
   return (
     <Dialog>
-      <DialogTrigger asChild>
-        <Button size="sm" className="bg-[#0F766E] text-white">
-          + Add Task
-        </Button>
-      </DialogTrigger>
+      <DialogTrigger
+        render={
+          <Button size="sm" className="w-full bg-brand text-brand-foreground hover:bg-brand/90">
+            + Add Task
+          </Button>
+        }
+      />
       <DialogContent>
         <DialogHeader>
           <DialogTitle>New Task</DialogTitle>

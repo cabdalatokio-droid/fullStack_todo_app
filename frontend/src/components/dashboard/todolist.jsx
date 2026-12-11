@@ -15,9 +15,10 @@ export default function TodoList() {
     const loadTodos = async () => {
       try {
         const { data } = await getTodos();
+        console.log(data)
 
         if (!cancelled) {
-          setTodos(Array.isArray(data.todos) ? data.todos : []);
+          setTodos(data.todos ?? []);
         }
       } catch (error) {
         if (!cancelled) {
@@ -34,9 +35,11 @@ export default function TodoList() {
     };
 
     loadTodos();
+    window.addEventListener("todos:changed", loadTodos);
 
     return () => {
       cancelled = true;
+      window.removeEventListener("todos:changed", loadTodos);
     };
   }, []);
 
