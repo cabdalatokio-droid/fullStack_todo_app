@@ -22,7 +22,7 @@ export default function AppLayout() {
   }
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-background">
+    <div className="h-screen flex flex-col overflow-hidden bg-muted/30">
 
       {/* Permanent Header */}
       <Header />
@@ -33,7 +33,7 @@ export default function AppLayout() {
         <Sidebar />
 
         {/* Dynamic Page Content */}
-        <main className="flex-1 min-w-0 overflow-y-auto p-6 sm:px-8">
+        <main className="flex-1 min-w-0 overflow-y-auto p-4 sm:p-6 lg:p-8">
           <Outlet />
         </main>
 
