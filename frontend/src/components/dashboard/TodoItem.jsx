@@ -1,5 +1,6 @@
 
 import { Calendar, Flag } from "lucide-react";
+import { formatDate } from "../../utils/formateDate";
 
 const priorityConfig = {
   low: {
@@ -37,21 +38,9 @@ const statusConfig = {
   },
 };
 
-function formatDate(dateString) {
-  if (!dateString) return null;
 
-  const date = new Date(dateString);
 
-  if (Number.isNaN(date.getTime())) return null;
-
-  return date.toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
-
-export default function TodoItem({ todo }) {
+ const TodoItem=({ todo })=>{
   const priority =
     priorityConfig[todo.priority] || priorityConfig.medium;
 
@@ -130,3 +119,4 @@ export default function TodoItem({ todo }) {
     </li>
   );
 }
+export default TodoItem;
