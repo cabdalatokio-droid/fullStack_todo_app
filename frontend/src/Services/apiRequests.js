@@ -15,3 +15,22 @@ export const createTodo = (formData) => {
 export const getTodos = () => {
   return axios.get("/api/todo/get-todos");
 };
+export const updateTodoStatus = (status, todoId) => {
+  return axios.post(
+    `/api/todo/updateTodo-status/${todoId}`,
+    { status }
+  );
+};
+
+export const updateTodo = (todoId, updateData) => {
+  console.log(updateData)
+  console.log(updateData)
+  return axios.patch(
+    `/api/todo/update-todo/${todoId}`,
+    updateData
+  );
+};
+
+export const deleteTodo = (todoId) => {
+  return axios.delete(`/api/todo/delete-todo/${todoId}`);
+};
