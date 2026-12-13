@@ -1,11 +1,12 @@
 
 import { useEffect, useState } from "react";
-import { getTodos } from "@/Services/apiRequests";
+
+import { getTodos,updateTodoStatus,deleteTodo,updateTodo} from "@/Services/apiRequests";
 import TodoItem from "./TodoItem";
 import { Card, CardContent } from "@/components/ui/card";
 import toast from "react-hot-toast";
 
-export default function TodoList() {
+ const TodoList=()=>{
   const [todos, setTodos] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -67,7 +68,15 @@ export default function TodoList() {
         ) : (
           <ul className="divide-y divide-border/50">
             {todos.map((todo) => (
-              <TodoItem key={todo._id} todo={todo} />
+              <TodoItem
+                key={todo._id}
+                todo={todo}
+                onDelete={deleteTodo}
+                onUpdateStatus={(todoId, status) =>
+                  updateTodoStatus(status, todoId)
+                }
+                onEdit={updateTodo}
+              />
             ))}
           </ul>
         )}
@@ -75,3 +84,4 @@ export default function TodoList() {
     </Card>
   );
 }
+export default TodoList

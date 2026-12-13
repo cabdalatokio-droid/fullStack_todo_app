@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import toast from "react-hot-toast";
 import {
   Dialog,
@@ -14,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { createTodo } from "@/Services/apiRequests";
+import { createTodo,updateTodo} from "@/Services/apiRequests";
 
 const initialData = {
   task: "",
@@ -23,10 +22,18 @@ const initialData = {
   priority: "medium",
 };
 
-export default function TodoForm({ onComplete }) {
-  const [formData, setFormData] = useState({ ...initialData });
+ const TodoForm=({ onComplete,todoEdit,buttonTitle })=>{
+  const [formData, setFormData] = useState(() =>
+    todoEdit
+      ? {
+          task: todoEdit.task,
+          description: todoEdit.description,
+          dueDate: todoEdit.dueDate,
+          priority: todoEdit.priority,
+        }
+      : { ...initialData }
+  );
   const [loading, setLoading] = useState(false);
-
 
 
 
@@ -56,12 +63,22 @@ export default function TodoForm({ onComplete }) {
 
 
     try {
-      const { data } = await createTodo(todoData);
-
-      toast.success(data.message || "Task created successfully");
+      if(todoEdit){
+        const {data}= await updateTodo(todoEdit._id, todoData);
+        toast.success(data.message || "Todo updated successfully");
       setFormData({ ...initialData });
       window.dispatchEvent(new Event("todos:changed"));
-      if (onComplete) onComplete();
+      }
+      else{
+        const { data } = await createTodo(todoEdit._id,todoData);
+        toast.success(data.message || "Todo created successfully");
+
+      setFormData({ ...initialData });
+      window.dispatchEvent(new Event("todos:changed"));
+
+      }
+     
+      
     }
     
     catch (error) {
@@ -85,7 +102,7 @@ export default function TodoForm({ onComplete }) {
       <DialogTrigger
         render={
           <Button size="sm" className="w-full bg-brand text-brand-foreground hover:bg-brand/90">
-            + Add Task
+           {buttonTitle ? "Update Todo" :"+ Add Task"} 
           </Button>
         }
       />
@@ -174,3 +191,4 @@ export default function TodoForm({ onComplete }) {
     </Dialog>
   );
 }
+export default TodoForm
