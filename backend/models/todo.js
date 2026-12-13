@@ -22,7 +22,7 @@ const todoSchema = new Schema(
 
     dueDate: {
       type: Date,
-      default: null,
+       required: true,
     },
 
     status: {
