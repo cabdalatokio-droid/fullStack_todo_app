@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Calendar, Flag, CheckCircle2, Play } from "lucide-react";
 import { formatDate } from "@/utils/formateDate";
+import TodoForm from "./TodoForm";
 
 const priorityConfig = {
   low: {
@@ -141,16 +142,12 @@ const TodoDetails = ({ todo, onClose, onUpdateStatus, onDelete, onEdit }) => {
                 Mark Complete
               </Button>
             )}
-            <Button
-              variant="outline"
-              onClick={() => {
-                onEdit(todo);
-                onClose();
-              }}
-              className="flex-1 border-brand/40 text-brand shadow-xs hover:bg-brand-subtle/60 hover:text-brand"
-            >
-              Edit Task
-            </Button>
+
+            <TodoForm
+          todoEdit={todo}
+          buttonTitle="Edit Task"
+          triggerClassName="flex-1 h-8 gap-1.5 border border-brand/40 bg-background px-3 text-brand shadow-xs hover:bg-brand-subtle/60 hover:text-brand"
+        />
             <Button
               variant="destructive"
               onClick={() => {

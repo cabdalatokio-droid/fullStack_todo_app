@@ -10,6 +10,7 @@ export const registerUser = (formData) => {
 
 export const createTodo = (formData) => {
   return axios.post("/api/todo/create-todo", formData);
+  
 };
 
 export const getTodos = () => {
@@ -23,8 +24,6 @@ export const updateTodoStatus = (status, todoId) => {
 };
 
 export const updateTodo = (todoId, updateData) => {
-  console.log(updateData)
-  console.log(updateData)
   return axios.patch(
     `/api/todo/update-todo/${todoId}`,
     updateData

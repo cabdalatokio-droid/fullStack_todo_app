@@ -1,17 +1,18 @@
-
 import { useEffect, useState } from "react";
 
-import { getTodos,updateTodoStatus,deleteTodo,updateTodo} from "@/Services/apiRequests";
+import { getTodos, updateTodoStatus, deleteTodo } from "@/Services/apiRequests";
 import TodoItem from "./TodoItem";
-import { Card, CardContent } from "@/components/ui/card";
+import TodoDetails from "./TodoDetails";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import TodoForm from "./TodoForm";
 import toast from "react-hot-toast";
 
- const TodoList=()=>{
+const TodoList = () => {
   const [todos, setTodos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [selectedTodo, setSelectedTodo] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -19,7 +20,6 @@ import toast from "react-hot-toast";
     const loadTodos = async () => {
       try {
         const { data } = await getTodos();
-        console.log(data)
 
         if (!cancelled) {
           setTodos(data.todos ?? []);
@@ -47,6 +47,26 @@ import toast from "react-hot-toast";
     };
   }, []);
 
+  const filteredTodos = todos.filter((todo) =>
+    todo.task.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const handleUpdateStatus = (todoId, status) => {
+    updateTodoStatus(status, todoId);
+  };
+
+  const handleDelete = (todoId) => {
+    deleteTodo(todoId);
+  };
+
+  const handleEdit = (todo) => {
+    setSelectedTodo(todo);
+  };
+
+  const handleCloseDetails = () => {
+    setSelectedTodo(null);
+  };
+
   if (loading) {
     return (
       <Card className="mt-6">
@@ -57,51 +77,77 @@ import toast from "react-hot-toast";
     );
   }
 
-  const filteredTodos = todos.filter((todo) =>
-    todo.task.toLowerCase().includes(search.toLowerCase())
-  );
-
   return (
-    <Card className="mt-6">
-      <CardContent className="py-0">
-        <div className="flex items-center justify-between mb-4">
+    <div className="space-y-6">
+      {/* Header with Search and Add Task */}
+      <div className="flex flex-col sm:flex-row gap-4">
+        <div className="flex-1 min-w-0">
           <Input
             type="text"
             placeholder="Search tasks..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="max-w-sm"
+            className="w-full"
           />
+        </div>
+        <div className="flex-none">
           <TodoForm />
         </div>
-        {filteredTodos.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
-            <p className="mb-2">
-              {search ? "No tasks match your search" : "No tasks yet"}
-            </p>
-            {!search && (
-              <p className="text-sm">
-                Create your first task to get started.
-              </p>
+      </div>
+
+      {/* Todo List */}
+      <Card>
+        <CardHeader className="pb-0">
+          <CardTitle className="text-lg">
+            {filteredTodos.length === 0 ? (
+              search
+                ? "No tasks match your search"
+                : "No tasks yet"
+            ) : (
+              <>
+                {filteredTodos.length} {filteredTodos.length === 1 ? "task" : "tasks"}
+              </>
             )}
-          </div>
-        ) : (
-          <ul className="divide-y divide-border/50">
-            {filteredTodos.map((todo) => (
-              <TodoItem
-                key={todo._id}
-                todo={todo}
-                onDelete={deleteTodo}
-                onUpdateStatus={(todoId, status) =>
-                  updateTodoStatus(status, todoId)
-                }
-                onEdit={updateTodo}
-              />
-            ))}
-          </ul>
-        )}
-      </CardContent>
-    </Card>
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="pt-0">
+          {filteredTodos.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
+              <p className="mb-2 font-medium">
+                {search ? "No tasks match your search" : "No tasks yet"}
+              </p>
+              {!search && (
+                <p className="text-sm">
+                  Create your first task to get started.
+                </p>
+              )}
+            </div>
+          ) : (
+            <ul className="divide-y divide-border/50">
+              {filteredTodos.map((todo) => (
+                <TodoItem
+                  key={todo._id}
+                  todo={todo}
+                  onDelete={handleDelete}
+                  onUpdateStatus={handleUpdateStatus}
+                  onSelect={() => setSelectedTodo(todo)}
+                />
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Todo Details Dialog */}
+      <TodoDetails
+        todo={selectedTodo}
+        onClose={handleCloseDetails}
+        onUpdateStatus={handleUpdateStatus}
+        onDelete={handleDelete}
+        onEdit={handleEdit}
+      />
+    </div>
   );
-}
-export default TodoList
+};
+
+export default TodoList;

@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { createTodo,updateTodo} from "@/Services/apiRequests";
+import { Pencil } from "lucide-react";
 
 const initialData = {
   task: "",
@@ -22,7 +23,7 @@ const initialData = {
   priority: "medium",
 };
 
- const TodoForm=({todoEdit,buttonTitle })=>{
+ const TodoForm=({todoEdit,buttonTitle,triggerClassName })=>{
   const [formData, setFormData] = useState(() =>
     todoEdit
       ? {
@@ -70,7 +71,7 @@ const initialData = {
       window.dispatchEvent(new Event("todos:changed"));
       }
       else{
-        const { data } = await createTodo(todoEdit._id,todoData);
+        const { data } = await createTodo(todoData);
         toast.success(data.message || "Todo created successfully");
 
       setFormData({ ...initialData });
@@ -101,8 +102,21 @@ const initialData = {
     <Dialog>
       <DialogTrigger
         render={
-          <Button size="sm" className="w-full bg-brand text-brand-foreground hover:bg-brand/90">
-           {buttonTitle ? "Update Todo" :"+ Add Task"} 
+          <Button
+            size="sm"
+            className={
+              triggerClassName ||
+              "w-full bg-brand text-brand-foreground hover:bg-brand/90"
+            }
+          >
+            {buttonTitle ? (
+              <>
+                <Pencil className="size-3.5" />
+                {buttonTitle}
+              </>
+            ) : (
+              "+ Add Task"
+            )}
           </Button>
         }
       />
