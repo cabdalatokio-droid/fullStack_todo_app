@@ -10,6 +10,7 @@ import {
 
 import { formatDate } from "../../utils/formateDate";
 import TodoForm from "./TodoForm";
+import { Button } from "@/components/ui/button";
 
 const priorityConfig = {
   low: {
@@ -70,16 +71,6 @@ const TodoItem = ({
     return due < today;
   })();
 
-  // Start task
-  // const handleStart = () => {
-  //  onUpdateStatus(todo._id, "in-progress");
-  // };
-
-  // // Complete task
-  // const handleComplete = () => {
-  //  onUpdateStatus(todo._id, "completed");
-  // };
-
   return (
     <li className="flex flex-col gap-4 p-4 hover:bg-muted/50 transition-colors sm:flex-row sm:items-start">
 
@@ -138,50 +129,40 @@ const TodoItem = ({
 
         {/* Start - only for pending tasks */}
         {isPending && (
-          <button
+          <Button
             type="button"
             onClick={()=>onUpdateStatus(todo._id,"in-progress")}
             className="flex items-center gap-1.5 px-3 py-2 rounded-md text-sm bg-blue-600 text-white hover:bg-blue-700 transition-colors"
           >
             <Play className="size-4" />
             Start
-          </button>
+          </Button>
         )}
 
         {/* Complete - for unfinished tasks */}
         {!isCompleted && (
-          <button
+          <Button
             type="button"
             onClick={()=>onUpdateStatus(todo._id, "completed")}
             className="flex items-center gap-1.5 px-3 py-2 rounded-md text-sm bg-green-600 text-white hover:bg-green-700 transition-colors"
           >
             <CheckCircle2 className="size-4" />
             Complete
-          </button>
+          </Button>
         )}
 
         {/* Edit */}
-
-
         <TodoForm todoEdit={todo} buttonTitle="Update Todo"/>
-        <button
-          type="button"
-          onClick={() => onEdit(todo)}
-          className="flex items-center gap-1.5 px-3 py-2 rounded-md text-sm border border-border hover:bg-muted transition-colors"
-        >
-          <Pencil className="size-4" />
-          Edit
-        </button>
 
         {/* Delete */}
-        <button
+        <Button
           type="button"
           onClick={() => onDelete(todo._id)}
           className="flex items-center gap-1.5 px-3 py-2 rounded-md text-sm text-red-600 border border-red-200 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
         >
           <Trash2 className="size-4" />
           Delete
-        </button>
+        </Button>
 
       </div>
     </li>

@@ -22,7 +22,7 @@ const initialData = {
   priority: "medium",
 };
 
- const TodoForm=({ onComplete,todoEdit,buttonTitle })=>{
+ const TodoForm=({todoEdit,buttonTitle })=>{
   const [formData, setFormData] = useState(() =>
     todoEdit
       ? {
@@ -172,7 +172,6 @@ const initialData = {
               variant="outline"
               onClick={() => {
                 resetForm();
-                onComplete?.();
               }}
               disabled={loading}
             >

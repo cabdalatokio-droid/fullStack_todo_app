@@ -4,11 +4,14 @@ import { useEffect, useState } from "react";
 import { getTodos,updateTodoStatus,deleteTodo,updateTodo} from "@/Services/apiRequests";
 import TodoItem from "./TodoItem";
 import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import TodoForm from "./TodoForm";
 import toast from "react-hot-toast";
 
  const TodoList=()=>{
   const [todos, setTodos] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -54,20 +57,37 @@ import toast from "react-hot-toast";
     );
   }
 
+  const filteredTodos = todos.filter((todo) =>
+    todo.task.toLowerCase().includes(search.toLowerCase())
+  );
+
   return (
     <Card className="mt-6">
       <CardContent className="py-0">
-        {todos.length === 0 ? (
+        <div className="flex items-center justify-between mb-4">
+          <Input
+            type="text"
+            placeholder="Search tasks..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="max-w-sm"
+          />
+          <TodoForm />
+        </div>
+        {filteredTodos.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
-            <p className="mb-2">No tasks yet</p>
-
-            <p className="text-sm">
-              Create your first task to get started.
+            <p className="mb-2">
+              {search ? "No tasks match your search" : "No tasks yet"}
             </p>
+            {!search && (
+              <p className="text-sm">
+                Create your first task to get started.
+              </p>
+            )}
           </div>
         ) : (
           <ul className="divide-y divide-border/50">
-            {todos.map((todo) => (
+            {filteredTodos.map((todo) => (
               <TodoItem
                 key={todo._id}
                 todo={todo}
