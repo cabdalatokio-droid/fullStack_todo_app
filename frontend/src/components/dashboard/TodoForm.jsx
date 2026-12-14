@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { createTodo,updateTodo} from "@/Services/apiRequests";
+import { useCreateTodo, useUpdateTodo } from "@/hooks/useTodos";
 import { Pencil } from "lucide-react";
 
 const initialData = {
@@ -23,9 +23,11 @@ const initialData = {
   priority: "medium",
 };
 
- const TodoForm=({todoEdit,buttonTitle,triggerClassName })=>{
+const TodoForm = ({ todoEdit, buttonTitle, triggerClassName }) => {
+  const isEdit = Boolean(todoEdit);
+
   const [formData, setFormData] = useState(() =>
-    todoEdit
+    isEdit
       ? {
           task: todoEdit.task,
           description: todoEdit.description,
@@ -34,18 +36,17 @@ const initialData = {
         }
       : { ...initialData }
   );
-  const [loading, setLoading] = useState(false);
 
-
+  const { mutate: createTodo, isPending: isCreating } = useCreateTodo();
+  const { mutate: updateTodo, isPending: isUpdating } = useUpdateTodo();
+  const loading = isCreating || isUpdating;
 
   const handleChange = useCallback((e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   }, []);
 
-
-
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
 
     if (!formData.task.trim()) {
@@ -53,50 +54,30 @@ const initialData = {
       return;
     }
 
+    const todoData = {
+      task: formData.task.trim(),
+      description: formData.description.trim(),
+      dueDate: formData.dueDate || null,
+      priority: formData.priority,
+    };
 
-    setLoading(true);
-    const todoData={
-         task: formData.task.trim(),
-        description: formData.description.trim(),
-        dueDate: formData.dueDate || null,
-        priority: formData.priority,
-    }
-
-
-    try {
-      if(todoEdit){
-        const {data}= await updateTodo(todoEdit._id, todoData);
-        toast.success(data.message || "Todo updated successfully");
+    const onSuccess = (data) => {
+      toast.success(
+        data?.message || (isEdit ? "Todo updated successfully" : "Todo created successfully")
+      );
       setFormData({ ...initialData });
-      window.dispatchEvent(new Event("todos:changed"));
-      }
-      else{
-        const { data } = await createTodo(todoData);
-        toast.success(data.message || "Todo created successfully");
+    };
 
-      setFormData({ ...initialData });
-      window.dispatchEvent(new Event("todos:changed"));
+    const onError = (error) => {
+      toast.error(error.response?.data?.message || "Something went wrong. Try again.");
+    };
 
-      }
-     
-      
-    }
-    
-    catch (error) {
-      const message =
-        error.response?.data?.message || "Failed to create task. Try again.";
-      toast.error(message);
-    } finally {
-      setLoading(false);
+    if (isEdit) {
+      updateTodo({ todoId: todoEdit._id, updateData: todoData }, { onSuccess, onError });
+    } else {
+      createTodo(todoData, { onSuccess, onError });
     }
   };
-
-
-  const resetForm = useCallback(() => {
-    setFormData({ ...initialData });
-  }, []);
-
-
 
   return (
     <Dialog>
@@ -122,9 +103,11 @@ const initialData = {
       />
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>New Task</DialogTitle>
+          <DialogTitle>{isEdit ? "Edit Task" : "New Task"}</DialogTitle>
           <DialogDescription>
-            Add a new task to your workspace.
+            {isEdit
+              ? "Update your task details."
+              : "Add a new task to your workspace."}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-5 pt-1">
@@ -184,9 +167,7 @@ const initialData = {
             <Button
               type="button"
               variant="outline"
-              onClick={() => {
-                resetForm();
-              }}
+              onClick={() => setFormData({ ...initialData })}
               disabled={loading}
             >
               Cancel
@@ -196,12 +177,13 @@ const initialData = {
               className="bg-[#0F766E] text-white"
               disabled={loading}
             >
-              {loading ? "Creating..." : "Create Task"}
+              {loading ? "Saving..." : isEdit ? "Update Task" : "Create Task"}
             </Button>
           </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
   );
-}
-export default TodoForm
+};
+
+export default TodoForm;

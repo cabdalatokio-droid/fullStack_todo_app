@@ -41,7 +41,7 @@ const statusConfig = {
   },
 };
 
-const TodoDetails = ({ todo, onClose, onUpdateStatus, onDelete, onEdit }) => {
+const TodoDetails = ({ todo, onClose, onUpdateStatus, onDelete }) => {
   if (!todo) return null;
 
   const priority = priorityConfig[todo.priority] || priorityConfig.medium;

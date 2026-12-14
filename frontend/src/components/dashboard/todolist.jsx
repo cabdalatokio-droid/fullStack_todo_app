@@ -1,73 +1,54 @@
 import { useEffect, useState } from "react";
-
-import { getTodos, updateTodoStatus, deleteTodo } from "@/Services/apiRequests";
-import TodoItem from "./TodoItem";
-import TodoDetails from "./TodoDetails";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import TodoForm from "./TodoForm";
 import toast from "react-hot-toast";
 
+import TodoItem from "./TodoItem";
+import TodoDetails from "./TodoDetails";
+import TodoForm from "./TodoForm";
+import { useTodos, useUpdateTodoStatus, useDeleteTodo } from "@/hooks/useTodos";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+
 const TodoList = () => {
-  const [todos, setTodos] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [selectedTodo, setSelectedTodo] = useState(null);
+  const [selectedTodoId, setSelectedTodoId] = useState(null);
+
+  const { data: todos = [], isLoading, error } = useTodos();
+  const { mutate: updateStatus } = useUpdateTodoStatus();
+  const { mutate: removeTodo } = useDeleteTodo();
 
   useEffect(() => {
-    let cancelled = false;
-
-    const loadTodos = async () => {
-      try {
-        const { data } = await getTodos();
-
-        if (!cancelled) {
-          setTodos(data.todos ?? []);
-        }
-      } catch (error) {
-        if (!cancelled) {
-          const message =
-            error.response?.data?.message || "Failed to load tasks";
-
-          toast.error(message);
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
-    };
-
-    loadTodos();
-    window.addEventListener("todos:changed", loadTodos);
-
-    return () => {
-      cancelled = true;
-      window.removeEventListener("todos:changed", loadTodos);
-    };
-  }, []);
+    if (error) {
+      toast.error(error.response?.data?.message || "Failed to load tasks");
+    }
+  }, [error]);
 
   const filteredTodos = todos.filter((todo) =>
     todo.task.toLowerCase().includes(search.toLowerCase())
   );
 
-  const handleUpdateStatus = (todoId, status) => {
-    updateTodoStatus(status, todoId);
-  };
+  const selectedTodo = todos.find((todo) => todo._id === selectedTodoId) ?? null;
 
-  const handleDelete = (todoId) => {
-    deleteTodo(todoId);
-  };
+  const handleUpdateStatus = (todoId, status) =>
+    updateStatus({ todoId, status }, {
+      onError: (err) =>
+        toast.error(err.response?.data?.message || "Failed to update task"),
+    });
 
-  const handleEdit = (todo) => {
-    setSelectedTodo(todo);
-  };
+  const handleDelete = (todoId) =>{
+    if (!window.confirm("Are you sure you want to delete this task?")) {
+    return;
+  }
+    removeTodo(todoId, {
+      onSuccess: () => toast.success("Task deleted successfully"),
+      onError: (err) =>
+        toast.error(err.response?.data?.message || "Failed to delete task"),
+    });
+  }
 
-  const handleCloseDetails = () => {
-    setSelectedTodo(null);
-  };
+  const handleSelect = (todoId) => setSelectedTodoId(todoId);
+  const handleCloseDetails = () => setSelectedTodoId(null);
 
-  if (loading) {
+  if (isLoading) {
     return (
       <Card className="mt-6">
         <CardContent className="py-24 text-center text-muted-foreground">
@@ -130,7 +111,7 @@ const TodoList = () => {
                   todo={todo}
                   onDelete={handleDelete}
                   onUpdateStatus={handleUpdateStatus}
-                  onSelect={() => setSelectedTodo(todo)}
+                  onSelect={() => handleSelect(todo._id)}
                 />
               ))}
             </ul>
@@ -144,7 +125,6 @@ const TodoList = () => {
         onClose={handleCloseDetails}
         onUpdateStatus={handleUpdateStatus}
         onDelete={handleDelete}
-        onEdit={handleEdit}
       />
     </div>
   );
