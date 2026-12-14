@@ -64,13 +64,13 @@ export const loginUser=async(req,res)=>{
     
     if(!isUserExist){
     return res.status(400).send({
-      message:"invalid email "
+      message:"invalid credentials "
     })
   }
     const isPasswordCorrect= await isUserExist.comparePasswords(password);
     if(!isPasswordCorrect){
       return res.status(400).send({
-        message:"password is incorrect"
+        message:"password is  credentials"
       })
     }
   
