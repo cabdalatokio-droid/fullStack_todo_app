@@ -6,7 +6,7 @@ try {
   await mongoose.connect(dburl);
   console.log("mongoDB connection successfull");
 } catch (error) {
-  console.log(`mongDB connection failed+${error.message}`);
+  console.log(`mongDB connection failed${error.message}`);
   process.exit();
 }
 }
