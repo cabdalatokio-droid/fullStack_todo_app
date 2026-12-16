@@ -1,39 +1,28 @@
 import {
   useState,
   useCallback,
+  useEffect,
 } from "react";
 import { useNavigate } from "react-router";
 import { UserContext } from "./user-context";
+import { getCurrentUser, logOutUser } from "../Services/apiRequests";
 
 const getInitialAuth = () => {
   try {
     const storedUser = localStorage.getItem("user");
-    const storedExpiration = localStorage.getItem("expiresIn");
 
-    if (!storedUser || !storedExpiration) {
-      return { user: null, loading: false };
+    if (!storedUser) {
+      return { user: null, loading: true };
     }
 
-    const parsedUser = JSON.parse(storedUser);
-    const expirationTime = Number(storedExpiration);
-
-    if (
-      Number.isFinite(expirationTime) &&
-      Date.now() < expirationTime
-    ) {
-      return { user: parsedUser, loading: false };
-    }
-
-    localStorage.removeItem("user");
-    localStorage.removeItem("expiresIn");
+    return { user: JSON.parse(storedUser), loading: true };
   } catch (error) {
     console.error("Failed to restore user:", error);
 
     localStorage.removeItem("user");
-    localStorage.removeItem("expiresIn");
   }
 
-  return { user: null, loading: false };
+  return { user: null, loading: true };
 };
 
 export const UserProvider = ({ children }) => {
@@ -41,27 +30,42 @@ export const UserProvider = ({ children }) => {
 
   const navigate = useNavigate();
 
-  const login = useCallback((userData, expiresInSeconds) => {
-    const seconds = Number(expiresInSeconds);
+  useEffect(() => {
+    const restoreSession = async () => {
+      try {
+        const { data } = await getCurrentUser();
+        const currentUser = data.user;
 
-    if (!Number.isFinite(seconds) || seconds <= 0) {
-      throw new Error("Invalid expiration time");
-    }
+        localStorage.setItem("user", JSON.stringify(currentUser));
+        setAuth({ user: currentUser, loading: false });
+      } catch (error) {
+        // A missing, expired, or invalid session means the user is logged out.
+        localStorage.removeItem("user");
+        localStorage.removeItem("expiresIn");
+        setAuth({ user: null, loading: false });
+      }
+    };
 
-    const expirationTime = Date.now() + seconds * 1000;
+    restoreSession();
+  }, []);
 
+  const login = useCallback((userData) => {
     localStorage.setItem("user", JSON.stringify(userData));
-    localStorage.setItem("expiresIn", String(expirationTime));
 
     setAuth({ user: userData, loading: false });
   }, []);
 
-  const logOut = useCallback(() => {
-    localStorage.removeItem("user");
-    localStorage.removeItem("expiresIn");
-
-    setAuth({ user: null, loading: false });
-    navigate("/login", { replace: true });
+  const logOut = useCallback(async () => {
+    try {
+      await logOutUser();
+    } catch (error) {
+      console.error("Server logout failed:", error);
+    } finally {
+      localStorage.removeItem("user");
+      localStorage.removeItem("expiresIn");
+      setAuth({ user: null, loading: false });
+      navigate("/login", { replace: true });
+    }
   }, [navigate]);
 
   return (

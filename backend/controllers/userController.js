@@ -1,6 +1,6 @@
-import jwt from "jsonwebtoken";
+
+import { secret_key } from "../config/config.js";
 import { User } from "../models/User.js"
-import{secret_key} from "../config/config.js"
 export const userRegister=async(req,res)=>{
   try {
     const{email,username,password}=req.body;
@@ -54,57 +54,147 @@ export const userRegister=async(req,res)=>{
 
 }
 
-export const loginUser=async(req,res)=>{
-  try {
-    const{email,password}=req.body;
 
-    const isUserExist= await User.findOne({
-      email:email.toLowerCase()
+
+const regenerateSession = (req) => {
+  return new Promise((resolve, reject) => {
+    req.session.regenerate((error) => {
+      if (error) {
+        return reject(error);
+      }
+
+      resolve();
+    });
+  });
+};
+
+const saveSession = (req) => {
+  return new Promise((resolve, reject) => {
+    req.session.save((error) => {
+      if (error) {
+        return reject(error);
+      }
+
+      resolve();
+    });
+  });
+};
+
+export const loginUser = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    // Validate input
+    if (
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      !email.trim() ||
+      !password
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Email and password are required",
+      });
+    }
+
+    // Find user
+    const isUserExist = await User.findOne({
+      email: email.trim().toLowerCase(),
     }).select("+password");
-    
-    if(!isUserExist){
-    return res.status(400).send({
-      message:"invalid credentials "
+
+    if (!isUserExist) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid credentials",
+      });
+    }
+
+    // Verify password
+    const isPasswordCorrect =
+      await isUserExist.comparePasswords(password);
+
+    if (!isPasswordCorrect) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid credentials",
+      });
+    }
+
+    // Create a new session
+    await regenerateSession(req);
+
+    // Store authenticated user's ID
+    req.session.userId = isUserExist._id.toString();
+
+    // Persist session in MongoDB
+    await saveSession(req);
+
+    // Return response
+      isUserExist.password=undefined;
+    return res.status(200).json({
+      ...isUserExist.toJSON(),
+      success: true,
+      message: "Login successful",
+     
+    });
+
+  } catch (error) {
+    console.error("Error at loginUser:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
+
+export const logOut = (req, res) => {
+  req.session.destroy((error) => {
+    if (error) {
+      return res.status(500).json({
+        success: false,
+        message: "Unable to log out",
+      });
+    }
+
+    res.clearCookie("todo.sid", {
+      httpOnly: true,
+      secure: false, // use true in HTTPS production
+      sameSite: "lax",
+      path: "/",
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Logged out successfully",
+    });
+  });
+};
+
+
+export const getCurrentUser=async(req,res)=>{
+ try {
+  const user= await User.findById(req.user._id).select("username,email")
+  if(!user){
+    return res.status(404).json({
+      success:false,
+      message:"User not Found"
     })
   }
-    const isPasswordCorrect= await isUserExist.comparePasswords(password);
-    if(!isPasswordCorrect){
-      return res.status(400).send({
-        message:"invalid credentials"
-      })
-    }
+
+    return res.status(200).json({
+      success:true,
+      user
+    })
   
 
-    const SESSION_DURATION=7*24*60*60;
-    const token =jwt.sign(
-      {_id:isUserExist._id},
-      secret_key,
-      {
-       expiresIn:SESSION_DURATION
-      }
-    
-    )
+ } catch (error) {
+   console.error("Failed to get current user:", error);
 
-    res.cookie("token",token,{
-     httpOnly:true,
-     maxAge:SESSION_DURATION*1000,
-     secure:false
-    })
-
-   isUserExist.password=undefined;
-    res.status(200).json({
-      ...isUserExist.toJSON(),
-      message:'login Successful',
-      SESSION_DURATION
-      
-
-    })
-    
-  } catch (error) {
-    console.log(error);
-    res.status(500).send({
-      message:"internal server error"
-    })
-    
-  }
+    return res.status(500).json({
+      success: false,
+      message: "Failed to load user",
+    });
+  
+ }
 }

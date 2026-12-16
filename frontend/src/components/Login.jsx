@@ -32,7 +32,7 @@ export default function Login() {
           const {data}=await loginUser(formData);
 
     toast.success(data.message);
-    login(data,data.SESSION_DURATION)
+    login(data)
     navigate("/home")
     setFormData(initialData)
 

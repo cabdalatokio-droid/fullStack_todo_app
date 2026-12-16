@@ -33,3 +33,11 @@ export const updateTodo = (todoId, updateData) => {
 export const deleteTodo = (todoId) => {
   return axios.delete(`/api/todo/delete-todo/${todoId}`);
 };
+
+export const logOutUser=()=>{
+  return axios.post("/api/user/logOut-user");
+}
+
+export const getCurrentUser = () => {
+  return axios.get("/api/user/me");
+};
