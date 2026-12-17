@@ -31,6 +31,18 @@ export const UserProvider = ({ children }) => {
     restoreSession();
   }, []);
 
+  // Listen for server-side session revocation from the axios interceptor
+  useEffect(() => {
+    const handler = (event) => {
+      if (event.type === "auth:unauthorized") {
+        setAuth({ user: null, loading: false });
+        navigate("/login", { replace: true });
+      }
+    };
+    window.addEventListener("auth:unauthorized", handler);
+    return () => window.removeEventListener("auth:unauthorized", handler);
+  }, [navigate]);
+
   const login = useCallback((userData) => {
     setAuth({ user: userData, loading: false });
   }, []);
