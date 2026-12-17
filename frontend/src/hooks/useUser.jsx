@@ -7,26 +7,11 @@ import { useNavigate } from "react-router";
 import { UserContext } from "./user-context";
 import { getCurrentUser, logOutUser } from "../Services/apiRequests";
 
-const getInitialAuth = () => {
-  try {
-    const storedUser = localStorage.getItem("user");
-
-    if (!storedUser) {
-      return { user: null, loading: true };
-    }
-
-    return { user: JSON.parse(storedUser), loading: true };
-  } catch (error) {
-    console.error("Failed to restore user:", error);
-
-    localStorage.removeItem("user");
-  }
-
-  return { user: null, loading: true };
-};
-
 export const UserProvider = ({ children }) => {
-  const [{ user, loading }, setAuth] = useState(getInitialAuth);
+  const [{ user, loading }, setAuth] = useState({
+    user: null,
+    loading: true,
+  });
 
   const navigate = useNavigate();
 
@@ -36,12 +21,9 @@ export const UserProvider = ({ children }) => {
         const { data } = await getCurrentUser();
         const currentUser = data.user;
 
-        localStorage.setItem("user", JSON.stringify(currentUser));
         setAuth({ user: currentUser, loading: false });
-      } catch (error) {
+      } catch {
         // A missing, expired, or invalid session means the user is logged out.
-        localStorage.removeItem("user");
-        localStorage.removeItem("expiresIn");
         setAuth({ user: null, loading: false });
       }
     };
@@ -50,8 +32,6 @@ export const UserProvider = ({ children }) => {
   }, []);
 
   const login = useCallback((userData) => {
-    localStorage.setItem("user", JSON.stringify(userData));
-
     setAuth({ user: userData, loading: false });
   }, []);
 
@@ -61,8 +41,6 @@ export const UserProvider = ({ children }) => {
     } catch (error) {
       console.error("Server logout failed:", error);
     } finally {
-      localStorage.removeItem("user");
-      localStorage.removeItem("expiresIn");
       setAuth({ user: null, loading: false });
       navigate("/login", { replace: true });
     }
