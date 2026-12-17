@@ -129,14 +129,16 @@ export const loginUser = async (req, res) => {
     // Persist session in MongoDB
     await saveSession(req);
 
-    // Return response
-      isUserExist.password=undefined;
-    return res.status(200).json({
-      ...isUserExist.toJSON(),
-      success: true,
-      message: "Login successful",
-     
-    });
+          // Return response
+      const userResponse = isUserExist.toObject();
+
+      delete userResponse.password;
+
+      return res.status(200).json({
+        ...userResponse,
+        success: true,
+        message: "Login successful",
+      });
 
   } catch (error) {
     console.error("Error at loginUser:", error);
@@ -147,6 +149,8 @@ export const loginUser = async (req, res) => {
     });
   }
 };
+
+
 
 export const logOut = (req, res) => {
   req.session.destroy((error) => {
